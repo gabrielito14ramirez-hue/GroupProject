@@ -2,6 +2,7 @@
 
 A maze-chase game in **C++11** and **SDL2**, made as a group project for our C++ programming course. It's inspired by the Google PAC-MAN Doodle and set in a maze divided into four colored nations.
 
+![Title screen and gameplay](screenshot.png)
 
 ## The game
 
@@ -12,7 +13,7 @@ Move through the maze collecting every orb and all four element tokens, and stay
 
 ### Features
 - Three levels loaded from text files. The soldiers get faster each level.
-- Four element tokens, each with its own power-up
+- Four element tokens: any of them douses the soldiers for 9 seconds so you can catch them
 - Fire soldiers with three chase styles: chaser, ambusher and wanderer
 - Smooth movement that glides between squares
 - Fair catches: a soldier only gets you when the circles actually touch
@@ -35,11 +36,11 @@ Move through the maze collecting every orb and all four element tokens, and stay
 | Item | Points | Effect |
 |---|---|---|
 | Orb | 10 | none |
-| 🔵 Water token | 50 | Soldiers are doused for 7 s and can be caught for 200, 400 and 800 |
-| 🟢 Earth token | 50 | Soldiers freeze for 3 s |
-| ⚪ Air token | 50 | You move faster for 6 s |
-| 🔴 Fire token | 50 | +1 life (up to 5) |
+| Token (🔵 water, 🟢 earth, 🔴 fire or ⚪ air) | 50 | Soldiers are doused for 9 s |
+| Doused soldier caught | 200, 400, 800 | Doubles for each soldier caught during one douse |
 | Clear a level | 500 | Bonus |
+
+While doused, soldiers turn blue, slow down and wander. They blink white for the last 2 seconds before they're dangerous again.
 
 ## Building and running (CLion on Windows)
 
@@ -65,7 +66,7 @@ Both use a plain `int main()`. CMake turns on `SDL_MAIN_HANDLED`, so SDL doesn't
 | File | Purpose |
 |---|---|
 | `game_main.cpp` | Starts the game and runs the main loop (about 60 frames per second) |
-| `game.h` / `game.cpp` | `Game` class: input, rules, scoring, lives, levels, token effects, screens, high score |
+| `game.h` / `game.cpp` | `Game` class: input, rules, scoring, lives, levels, the douse effect, screens, high score |
 | `player.h` / `player.cpp` | Player class: position, movement and drawing |
 | `enemy.h` / `enemy.cpp` | `FireSoldier` class: chase AI, doused state, drawing |
 | `maze.h` / `maze.cpp` | Draws the maze walls and paths |
@@ -106,6 +107,7 @@ These values are in `game_settings.h`:
 | `ENEMY_MOVE_DELAY` | 19 | Frames between soldier steps on level 1. Bigger means slower soldiers. |
 | `PLAYER_MOVE_DELAY` | 11 | Frames between player steps. Smaller means a faster player. |
 | `START_LIVES` | 3 | Lives at the start of a game. |
+| `DOUSE_SECONDS` | 9 | How long a token keeps the soldiers doused. |
 
 ## How it works
 

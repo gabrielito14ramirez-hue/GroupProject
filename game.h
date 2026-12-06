@@ -46,10 +46,8 @@ private:
     int lastItemRow;        //player's circle reaches it)
     int lastItemCol;
 
-    int waterTimer;     //frames left for each token effect
-    int earthTimer;
-    int airTimer;
-    int catchChain;     //soldiers caught during one water token
+    int douseTimer;     //frames left that the soldiers are doused
+    int catchChain;     //soldiers caught during one douse
 
     //************************************************************
     // description: starts a new game from level 1 *
@@ -117,8 +115,8 @@ private:
     void collectItem();
 
     //************************************************************
-    // description: checks if the player and a soldier met, either on
-    //              the same square or by passing each other *
+    // description: checks if the player's circle and a soldier's
+    //              circle touch where they are drawn on the screen *
     // return: void  *
     // precondition:  none*
     // postcondition: doused soldiers are caught, or the player loses
@@ -157,14 +155,27 @@ private:
 
     //************************************************************
     // description: tells if characters should glide right now. They
-    //              glide while playing or paused, and sit exactly on
-    //              their squares on the other screens *
+    //              glide while playing, paused or just caught, and sit
+    //              exactly on their squares on the other screens *
     // return: bool  *
     // precondition:  none*
-    // postcondition: returns true during PLAYING or PAUSED *
+    // postcondition: returns true during PLAYING, PAUSED or CAUGHT *
     // *
     //************************************************************
     bool isGliding() const;
+
+    //************************************************************
+    // description: how far the player / a soldier is through its
+    //              current step (used for drawing and catching) *
+    // return: double  *
+    // precondition:  index is a valid soldier number*
+    // postcondition: returns 0.0 (just left the old square) to 1.0
+    //                (fully on the new square). Always 1.0 when not
+    //                gliding *
+    // *
+    //************************************************************
+    double playerProgress() const;
+    double soldierProgress(size_t index) const;
 
     //************************************************************
     // description: tells if the player could step in a direction *

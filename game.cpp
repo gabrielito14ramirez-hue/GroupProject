@@ -78,37 +78,27 @@ void Game::update() {
         }
     }
     else if (state == PLAYING) {
-        //Token effects count down
-        if (waterTimer > 0) {
-            waterTimer--;
-            if (waterTimer == 0) {
+        //The douse from a token counts down
+        if (douseTimer > 0) {
+            douseTimer--;
+            if (douseTimer == 0) {
                 for (size_t i = 0; i < soldiers.size(); ++i) {
                     soldiers[i].setDoused(false);
                 }
             }
         }
-        if (earthTimer > 0) {
-            earthTimer--;
-        }
-        if (airTimer > 0) {
-            airTimer--;
-        }
 
-        //Player moves every few frames (faster with the air token)
+        //Player moves every few frames
         playerTimer--;
         if (playerTimer <= 0) {
             stepPlayer();
-            if (airTimer > 0) {
-                playerTimer = PLAYER_FAST_DELAY;
-            }
-            else {
-                playerTimer = PLAYER_MOVE_DELAY;
-            }
+            playerTimer = PLAYER_MOVE_DELAY;
             playerStepLength = playerTimer;
         }
 
         if (state == PLAYING) {
             stepSoldiers();
+            checkCaught();
         }
 
         //Winning the level: nothing left to collect
@@ -154,29 +144,21 @@ void Game::stepPlayer() {
     if (currentDirection != NO_DIRECTION) {
         movePlayerStep(currentDirection);
         collectItem();
-        checkCaught();
     }
 }
 
 void Game::stepSoldiers() {
-    bool moved = false;
-
     for (size_t i = 0; i < soldiers.size(); ++i) {
         if (soldiers[i].isWaiting()) {
             soldiers[i].countDownWait();
         }
-        else if (earthTimer == 0) {
+        else {
             //Doused soldiers move slower than normal ones
             if (soldiers[i].readyToStep(stepDelayFor(i))) {
                 soldiers[i].moveSoldier(maze, player.getRow(), player.getCol(),
                                       currentDirection);
-                moved = true;
             }
         }
-    }
-
-    if (moved) {
-        checkCaught();
     }
 }
 
@@ -188,32 +170,16 @@ void Game::collectItem() {
     if (value == PATH) {
         addPoints(PELLET_POINTS);
     }
-    else if (value == WATER_TOKEN) {
-        //Water douses the fire soldiers so they can be caught
+    else if (value == WATER_TOKEN || value == EARTH_TOKEN ||
+             value == FIRE_TOKEN || value == AIR_TOKEN) {
+        //Every token douses the fire soldiers so they can be caught
         addPoints(TOKEN_POINTS);
-        waterTimer = WATER_EFFECT_FRAMES;
+        douseTimer = DOUSE_FRAMES;
         catchChain = 0;
         for (size_t i = 0; i < soldiers.size(); ++i) {
             if (!soldiers[i].isWaiting()) {
                 soldiers[i].setDoused(true);
             }
-        }
-    }
-    else if (value == EARTH_TOKEN) {
-        //Earth freezes the soldiers in place
-        addPoints(TOKEN_POINTS);
-        earthTimer = EARTH_EFFECT_FRAMES;
-    }
-    else if (value == AIR_TOKEN) {
-        //Air makes the player faster
-        addPoints(TOKEN_POINTS);
-        airTimer = AIR_EFFECT_FRAMES;
-    }
-    else if (value == FIRE_TOKEN) {
-        //Fire gives an extra life
-        addPoints(TOKEN_POINTS);
-        if (lives < MAX_LIVES) {
-            lives++;
         }
     }
 
@@ -227,21 +193,26 @@ void Game::collectItem() {
 }
 
 void Game::checkCaught() {
+    double playerStep = playerProgress();
+    int playerX = smoothPixel(playerPrevCol, player.getCol(), playerStep);
+    int playerY = smoothPixel(playerPrevRow, player.getRow(), playerStep);
+    int soldierX, soldierY, dx, dy;
+    double soldierStep;
+
     for (size_t i = 0; i < soldiers.size(); ++i) {
         if (soldiers[i].isWaiting()) {
             continue;
         }
 
-        bool sameSquare = soldiers[i].getRow() == player.getRow() &&
-                          soldiers[i].getCol() == player.getCol();
+        //Where this soldier is drawn right now
+        soldierStep = soldierProgress(i);
+        soldierX = smoothPixel(soldiers[i].getPrevCol(), soldiers[i].getCol(), soldierStep);
+        soldierY = smoothPixel(soldiers[i].getPrevRow(), soldiers[i].getRow(), soldierStep);
 
-        //They swapped squares in the same frame (passed each other)
-        bool passed = soldiers[i].getRow() == playerPrevRow &&
-                      soldiers[i].getCol() == playerPrevCol &&
-                      soldiers[i].getPrevRow() == player.getRow() &&
-                      soldiers[i].getPrevCol() == player.getCol();
-
-        if (sameSquare || passed) {
+        //Caught only when the two circles really touch on the screen
+        dx = soldierX - playerX;
+        dy = soldierY - playerY;
+        if (dx * dx + dy * dy < CATCH_DISTANCE * CATCH_DISTANCE) {
             if (soldiers[i].isDoused()) {
                 //200, 400, 800... for each soldier in a row
                 catchChain++;
@@ -318,7 +289,31 @@ int Game::stepDelayFor(size_t index) const {
 }
 
 bool Game::isGliding() const {
-    return state == PLAYING || state == PAUSED;
+    return state == PLAYING || state == PAUSED || state == CAUGHT;
+}
+
+double Game::playerProgress() const {
+    double progress = 1.0;
+
+    if (isGliding()) {
+        progress = 1.0 - static_cast<double>(playerTimer) / playerStepLength;
+        if (progress < 0.0) {
+            progress = 0.0;
+        }
+        if (progress > 1.0) {
+            progress = 1.0;
+        }
+    }
+    return progress;
+}
+
+double Game::soldierProgress(size_t index) const {
+    double progress = 1.0;
+
+    if (isGliding()) {
+        progress = soldiers[index].getProgress(stepDelayFor(index));
+    }
+    return progress;
 }
 
 int Game::soldierDelay() const {
@@ -373,9 +368,7 @@ void Game::resetPositions() {
     playerTimer = 0;
     playerStepLength = PLAYER_MOVE_DELAY;
     lastItem = EMPTY_PATH;
-    waterTimer = 0;
-    earthTimer = 0;
-    airTimer = 0;
+    douseTimer = 0;
     catchChain = 0;
 
     //The soldiers leave their start one at a time
@@ -421,7 +414,7 @@ void Game::saveHighScore() const {
 //------------------------------------------------------------
 void Game::draw(SDL_Plotter& g) const {
     vector<string> lines;
-    bool blinking = waterTimer > 0 && waterTimer < BLINK_FRAMES &&
+    bool blinking = douseTimer > 0 && douseTimer < BLINK_FRAMES &&
                     (frame / 8) % 2 == 0;
 
     if (state == TITLE) {
@@ -432,36 +425,27 @@ void Game::draw(SDL_Plotter& g) const {
     drawMaze(maze, g);      //the team's function: walls and paths
     drawItems(maze, g);     //orbs and tokens on top
     for (size_t i = 0; i < soldiers.size(); ++i) {
-        double soldierProgress = 1.0;
-        if (isGliding()) {
-            soldierProgress = soldiers[i].getProgress(stepDelayFor(i));
-        }
-        soldiers[i].drawSoldier(g, blinking, soldierProgress);
+        soldiers[i].drawSoldier(g, blinking, soldierProgress(i));
     }
 
     //The player flickers after being caught
     if (state != CAUGHT || (frame / 6) % 2 == 0) {
-        double playerProgress = 1.0;
-        if (isGliding()) {
-            playerProgress = 1.0 - static_cast<double>(playerTimer) / playerStepLength;
-            if (playerProgress < 0.0) playerProgress = 0.0;
-            if (playerProgress > 1.0) playerProgress = 1.0;
-        }
+        double playerStep = playerProgress();
         //The item on the square being entered stays visible until the
         //player's circle gets to it
-        if (playerProgress < 0.6 && lastItem != EMPTY_PATH &&
+        if (playerStep < 0.6 && lastItem != EMPTY_PATH &&
             lastItemRow == player.getRow() && lastItemCol == player.getCol()) {
             drawItem(lastItem, lastItemCol * CELL_SIZE + CELL_SIZE / 2,
                      lastItemRow * CELL_SIZE + CELL_SIZE / 2, g);
         }
-        if (playerProgress >= 1.0) {
+        if (playerStep >= 1.0) {
             //Sitting on a square: the team's own drawing function
             player.drawPlayer(g);
         }
         else {
             //Between squares: the same circle, drawn part of the way
-            drawCircle(smoothPixel(playerPrevCol, player.getCol(), playerProgress) + CELL_SIZE / 2,
-                       smoothPixel(playerPrevRow, player.getRow(), playerProgress) + CELL_SIZE / 2,
+            drawCircle(smoothPixel(playerPrevCol, player.getCol(), playerStep) + CELL_SIZE / 2,
+                       smoothPixel(playerPrevRow, player.getRow(), playerStep) + CELL_SIZE / 2,
                        PLAYER_RADIUS, aangColor, g);
         }
     }
@@ -527,10 +511,10 @@ void Game::drawScoreBar(SDL_Plotter& g) const {
     drawText("LEVEL " + numberToText(level) + "/" + numberToText(NUM_LEVELS),
              12, TOP + 36, SCALE, TEXT_COLOR, g);
 
-    //Active token effects with seconds left
-    if (waterTimer > 0) effects += "DOUSE " + numberToText(waterTimer / FPS + 1) + " ";
-    if (earthTimer > 0) effects += "FREEZE " + numberToText(earthTimer / FPS + 1) + " ";
-    if (airTimer > 0)   effects += "SWIFT " + numberToText(airTimer / FPS + 1);
+    //Seconds left on the douse
+    if (douseTimer > 0) {
+        effects = "DOUSED " + numberToText(douseTimer / FPS + 1);
+    }
     drawCenteredText(effects, TOP + 38, 2, aangColor, g);
 
     //One small circle for each life
@@ -558,8 +542,8 @@ void Game::drawTitleScreen(SDL_Plotter& g) const {
     drawRectangle(2 * quarter, SCREEN_HEIGHT - 12, quarter, 12, airGray, g);
     drawRectangle(3 * quarter, SCREEN_HEIGHT - 12, quarter, 12, fireNationRed, g);
 
-    drawCenteredText("AANGS", 34, 7, aangColor, g);
-    drawCenteredText("ESCAPE", 78, 7, aangColor, g);
+    drawCenteredText("FOUR", 34, 7, aangColor, g);
+    drawCenteredText("NATIONS", 78, 7, aangColor, g);
 
     //Short description
     drawCenteredText("THE MAZE CROSSES ALL FOUR NATIONS.", 130, 2, TEXT_COLOR, g);
@@ -573,18 +557,17 @@ void Game::drawTitleScreen(SDL_Plotter& g) const {
     drawCircle(ICON_X, y, PELLET_RADIUS, PELLET_COLOR, g);
     drawText("ORB  10", TEXT_X, y - 7, 3, PELLET_COLOR, g);
     y += GAP;
-    drawToken(ICON_X, y, BLUE_TOKEN, g);
-    drawText("WATER  - DOUSES SOLDIERS", TEXT_X, y - 7, 3, TEXT_COLOR, g);
+    //All four tokens do the same thing, so they share one line
+    drawToken(ICON_X - 45, y, BLUE_TOKEN, g);
+    drawToken(ICON_X - 15, y, GREEN_TOKEN, g);
+    drawToken(ICON_X + 15, y, RED_TOKEN, g);
+    drawToken(ICON_X + 45, y, GRAY_TOKEN, g);
+    drawText("TOKENS 50", TEXT_X + 45, y - 7, 3, TEXT_COLOR, g);
     y += GAP;
-    drawToken(ICON_X, y, GREEN_TOKEN, g);
-    drawText("EARTH  - FREEZES SOLDIERS", TEXT_X, y - 7, 3, TEXT_COLOR, g);
+    drawText("ANY TOKEN DOUSES THE SOLDIERS", 60, y - 7, 3, TEXT_COLOR, g);
     y += GAP;
-    drawToken(ICON_X, y, GRAY_TOKEN, g);
-    drawText("AIR    - MOVE FASTER", TEXT_X, y - 7, 3, TEXT_COLOR, g);
-    y += GAP;
-    drawToken(ICON_X, y, RED_TOKEN, g);
-    drawText("FIRE   - EXTRA LIFE", TEXT_X, y - 7, 3, TEXT_COLOR, g);
-    y += GAP;
+    drawText("FOR " + numberToText(DOUSE_SECONDS) + " SECONDS", 60, y - 7, 3, TEXT_COLOR, g);
+    y += GAP + 10;
     drawSoldierLook(ICON_X, y, fireNationRed, false, false, false,
                     LEFT_ARROW, g);
     drawText("FIRE SOLDIER - AVOID!", TEXT_X, y - 7, 3, TEXT_COLOR, g);
@@ -593,7 +576,7 @@ void Game::drawTitleScreen(SDL_Plotter& g) const {
                     NO_DIRECTION, g);
     drawText("DOUSED - 200 400 800", TEXT_X, y - 7, 3, TEXT_COLOR, g);
 
-    drawCenteredText("TOKENS 50   ARROWS OR WASD - MOVE", 530, 2, TEXT_COLOR, g);
+    drawCenteredText("ARROWS OR WASD - MOVE", 530, 2, TEXT_COLOR, g);
     drawCenteredText("P - PAUSE   R - MENU   ESC - QUIT", 548, 2, TEXT_COLOR, g);
     drawCenteredText("HIGH SCORE " + numberToText(highScore), 574, 3, aangColor, g);
     if ((frame / 30) % 2 == 0) {
