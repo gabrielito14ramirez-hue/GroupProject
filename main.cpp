@@ -1,56 +1,57 @@
 #include <iostream>
-#include <cstdlib>
-#include <ctime>
 #include "maze.h"
 #include "player.h"
-#include "game.h"
 
 using namespace std;
 
-
-int main(int argc, char* argv[]) {
+int main() {
     //Data Abstraction
-    SDL_Plotter g(SCREEN_HEIGHT, WINDOW_WIDTH, false);
-    Game game;
+    SDL_Plotter g(WINDOW_HEIGHT, WINDOW_WIDTH, false);
+    Aang aang(1,1);
     char key;
-    Uint32 frameStart;
-    Uint32 frameTime;
+    int maze[ROWS][COLS];
 
 
     //Input
-    srand(static_cast<unsigned int>(time(0)));
-    game.loadHighScore();
 
     //Process
-    while (!g.getQuit()) {
-        frameStart = SDL_GetTicks();
-
-
-        while (g.kbhit()) {
-            key= g.getKey();
-            game.handleKey(key);
-        }
-
-        game.update();
-
-        //Output
-        game.draw(g);
-        g.update();
-
-
-        frameTime = SDL_GetTicks() - frameStart;
-        if (frameTime < static_cast<Uint32>(FRAME_DELAY)) {
-            g.Sleep(FRAME_DELAY - frameTime);
+    for (int i=0; i<ROWS; ++i) {
+        for (int j=0; j<COLS; ++j) {
+            maze[i][j] = INITIAL_MAZE[i][j];
         }
     }
+    drawMaze(maze, g);
+    aang.drawPlayer(g);
 
-    game.saveHighScore();
+
+
+    //Output
+    g.update();
+
+  /*  while (!g.getQuit()) {
+        if (g.kbhit()) {
+            key= g.getKey();
+            aang.movePlayer(maze, key);
+            drawMaze(maze, g);
+            aang.drawPlayer(g);
+            g.update();
+
+        }
+        g.Sleep(10);
+    } */
+    while (!g.getQuit()) {
+        if (g.kbhit()) {
+            key = g.getKey();
+            cout << static_cast<int>(key) << endl;
+        }
+        g.Sleep(10);
+    }
 
 
     //Assumptions
 
 
 
-
     return 0;
 }
+

@@ -9,6 +9,7 @@
 
 #include "SDL_Plotter.h"
 #include "game_constants.h"
+#include "game_settings.h"
 using namespace std;
 
 //************************************************************

@@ -16,7 +16,7 @@ const string FONT_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ:!-./";
 const int GLYPH_ROWS = 5;
 const int GLYPH_COLS = 3;
 
-const char* const FONT_GLYPHS[][GLYPH_ROWS] = {
+const string FONT_GLYPHS[][GLYPH_ROWS] = {
     {"111","101","101","101","111"}, // 0
     {"010","110","010","010","111"}, // 1
     {"111","001","111","100","111"}, // 2
@@ -91,7 +91,7 @@ void drawCircle(int centerX, int centerY, int radius, color c,
 }
 
 //Which side of the line from (ax,ay) to (bx,by) the point (px,py) is on
-static int sideOfLine(int ax, int ay, int bx, int by, int px, int py) {
+int sideOfLine(int ax, int ay, int bx, int by, int px, int py) {
     return (bx - ax) * (py - ay) - (by - ay) * (px - ax);
 }
 

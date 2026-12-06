@@ -9,7 +9,8 @@
 #define SDL_PROJECT_ENEMY_H
 
 #include "game_constants.h"
-#include "maze.h"
+#include "game_settings.h"
+#include "maze_tools.h"
 using namespace std;
 
 class FireSoldier {
@@ -123,7 +124,7 @@ public:
     // postcondition: the soldier is drawn between the two squares *
     // *
     //************************************************************
-    void drawSoldier(SDL_Plotter& g, int frame, bool blinking,
+    void drawSoldier(SDL_Plotter& g, bool blinking,
                      double progress) const;
 
     //************************************************************
@@ -145,17 +146,17 @@ public:
     //************************************************************
     double getProgress(int delay) const;
 
-    //************************************************************
-    // description: draws a fire soldier anywhere on the screen
-    //              (used by drawSoldier and the title screen) *
-    // return: void  *
-    // precondition:  (centerX, centerY) is the center of the soldier*
-    // postcondition: the soldier is drawn *
-    // *
-    //************************************************************
-    static void drawLook(int centerX, int centerY, color body,
-                         bool isDoused, bool isBlinking, bool isWaiting,
-                         char lookDirection, int frame, SDL_Plotter& g);
 };
+
+//************************************************************
+// description: draws a fire soldier anywhere on the screen
+//              (used by drawSoldier and the title screen)
+// return: void
+// precondition: (centerX, centerY) is the center of the soldier
+// postcondition: the soldier is drawn
+//************************************************************
+void drawSoldierLook(int centerX, int centerY, color body,
+                     bool isDoused, bool isBlinking, bool isWaiting,
+                     char lookDirection, SDL_Plotter& g);
 
 #endif //SDL_PROJECT_ENEMY_H

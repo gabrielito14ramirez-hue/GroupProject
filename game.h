@@ -3,7 +3,9 @@
 //
 // The Game class holds everything for one play session: the maze,
 // the player, the fire soldiers, the score, lives and level, and the
-// current screen (title, playing, paused, game over...).
+// current screen (title, playing, paused, game over...). The screens
+// are numbered with the constants TITLE, READY, PLAYING... in
+// game_settings.h.
 //
 
 #ifndef SDL_PROJECT_GAME_H
@@ -11,31 +13,23 @@
 
 #include "game_constants.h"
 #include "maze.h"
+#include "game_settings.h"
+#include "maze_tools.h"
 #include "player.h"
 #include "enemy.h"
 using namespace std;
 
-//The screen / part of the game that is showing
-enum GameState {
-    TITLE,          //start screen with instructions
-    READY,          //short pause before play starts
-    PLAYING,
-    PAUSED,
-    CAUGHT,         //short pause after a fire soldier catches the player
-    LEVEL_CLEAR,    //short pause after every orb is collected
-    GAME_OVER,      //no lives left (losing condition)
-    VICTORY         //all levels cleared (winning condition)
-};
-
 class Game {
 private:
     int maze[ROWS][COLS];
-    Aang player;
+    Aang player;            //the team's player class (used as-is)
+    int playerPrevRow;      //square before the player's last step
+    int playerPrevCol;      //(for gliding and for passing checks)
     vector<FireSoldier> soldiers;
     int playerStartRow;
     int playerStartCol;
 
-    GameState state;
+    int state;          //current screen: TITLE, READY, PLAYING... (game_settings.h)
     int score;
     int highScore;
     bool newHighScore;
@@ -92,7 +86,7 @@ private:
     // postcondition: state and stateTimer are set *
     // *
     //************************************************************
-    void changeState(GameState newState, int seconds);
+    void changeState(int newState, int seconds);
 
     //************************************************************
     // description: moves the player one square, then collects and
@@ -171,6 +165,35 @@ private:
     // *
     //************************************************************
     bool isGliding() const;
+
+    //************************************************************
+    // description: tells if the player could step in a direction *
+    // return: bool  *
+    // precondition:  direction is an arrow key value*
+    // postcondition: returns true if the next square is not a wall *
+    // *
+    //************************************************************
+    bool canPlayerMove(char direction) const;
+
+    //************************************************************
+    // description: moves the player one square with Aang's
+    //              movePlayer(). Going off the edge through the
+    //              tunnel is handled here with setRow/setCol *
+    // return: void  *
+    // precondition:  direction is an arrow key value*
+    // postcondition: player moved (if possible); previous square saved*
+    // *
+    //************************************************************
+    void movePlayerStep(char direction);
+
+    //************************************************************
+    // description: puts the player on a square *
+    // return: void  *
+    // precondition:  r, c is a path square*
+    // postcondition: player and previous square are both (r, c) *
+    // *
+    //************************************************************
+    void placePlayer(int r, int c);
 
     //Drawing helpers (see game.cpp)
     void drawScoreBar(SDL_Plotter& g) const;

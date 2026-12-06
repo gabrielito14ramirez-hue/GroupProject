@@ -146,18 +146,18 @@ void FireSoldier::moveSoldier(const int maze[ROWS][COLS], int playerRow,
     }
 }
 
-void FireSoldier::drawSoldier(SDL_Plotter& g, int frame, bool blinking,
+void FireSoldier::drawSoldier(SDL_Plotter& g, bool blinking,
                               double progress) const {
     int centerX = smoothPixel(prevCol, col, progress) + CELL_SIZE / 2;
     int centerY = smoothPixel(prevRow, row, progress) + CELL_SIZE / 2;
 
-    drawLook(centerX, centerY, bodyColor, doused, blinking && doused,
-             isWaiting(), direction, frame, g);
+    drawSoldierLook(centerX, centerY, bodyColor, doused, blinking && doused,
+                    isWaiting(), direction, g);
 }
 
-void FireSoldier::drawLook(int centerX, int centerY, color body,
-                           bool isDoused, bool isBlinking, bool isWaiting,
-                           char lookDirection, int /*frame*/, SDL_Plotter& g) {
+void drawSoldierLook(int centerX, int centerY, color body,
+                     bool isDoused, bool isBlinking, bool isWaiting,
+                     char lookDirection, SDL_Plotter& g) {
     color bodyNow = body;
     int x, y;
     int lookX = 0;
@@ -165,7 +165,12 @@ void FireSoldier::drawLook(int centerX, int centerY, color body,
 
     //Doused soldiers turn water blue (white when about to recover)
     if (isDoused) {
-        bodyNow = isBlinking ? EYE_WHITE : waterTribeBlue;
+        if (isBlinking) {
+            bodyNow = EYE_WHITE;
+        }
+        else {
+            bodyNow = waterTribeBlue;
+        }
     }
     //Soldiers still waiting at their start are drawn darker
     if (isWaiting) {

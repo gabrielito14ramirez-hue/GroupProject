@@ -3,8 +3,6 @@
 Aang::Aang() {
     row =1;
     col =1;
-    prevRow = row;
-    prevCol = col;
     radius = PLAYER_RADIUS;
    player_Color = aangColor;
 }
@@ -12,8 +10,6 @@ Aang::Aang() {
 Aang::Aang(int r, int c) {
     row= r;
     col= c;
-    prevRow = row;
-    prevCol = col;
     radius = PLAYER_RADIUS;
     player_Color = aangColor;
 }
@@ -33,18 +29,13 @@ void Aang::setCol(int c) {
 }
 
 void Aang::drawPlayer(SDL_Plotter& g) const {
-    //Fully on the current square
-    drawPlayer(g, 1.0);
-}
-
-void Aang::drawPlayer(SDL_Plotter& g, double progress) const {
 
     int centerX;
     int centerY;
     int x, y;
 
-    centerX = smoothPixel(prevCol, col, progress) + CELL_SIZE / 2;
-    centerY = smoothPixel(prevRow, row, progress) + CELL_SIZE / 2;
+    centerX = col * CELL_SIZE + CELL_SIZE / 2;
+    centerY = row * CELL_SIZE + CELL_SIZE / 2;
 
     for (y = -radius; y <= radius; ++y) {
 
@@ -83,47 +74,26 @@ void Aang::drawPlayer(SDL_Plotter& g, double progress) const {
 void Aang::movePlayer(const int  maze[ROWS][COLS], char key) {
     int  newRow;
     int  newCol;
+    newRow=row;
+    newCol=col;
 
-    //nextRow/nextCol wrap around the edges, so the player can go
-    //through the tunnel to the other side of the maze
-    newRow = nextRow(row, key);
-    newCol = nextCol(col, key);
-
-    prevRow = row;
-    prevCol = col;
-    if (!isWall(maze, newRow, newCol)) {
-        row= newRow;
-        col = newCol;
+    if (key==UP_ARROW) {
+        newRow = newRow -1;
     }
-}
-
-bool Aang::canMove(const int maze[ROWS][COLS], char key) const {
-    return key != NO_DIRECTION &&
-           !isWall(maze, nextRow(row, key), nextCol(col, key));
-}
-
-int Aang::getPrevRow() const {
-    return prevRow;
-}
-int Aang::getPrevCol() const {
-    return prevCol;
-}
-
-void Aang::placePlayer(int r, int c) {
-    row = r;
-    col = c;
-    prevRow = r;
-    prevCol = c;
-}
-
-void Aang::drawIcon(int centerX, int centerY, int size, SDL_Plotter& g) {
-    int x, y;
-
-    for (y = -size; y <= size; ++y) {
-        for (x = -size; x <= size; ++x) {
-            if (x*x + y*y <= size*size) {
-                g.plotPixel(centerX + x, centerY + y, aangColor);
-            }
+    else if (key == DOWN_ARROW) {
+        newRow += 1;
+    }
+    else if (key == LEFT_ARROW) {
+        newCol = newCol-1;
+    }
+    else if (key == RIGHT_ARROW) {
+        newCol += 1;
+    }
+    if (newRow < ROWS && newRow >=0 && newCol < COLS && newCol >=0) {
+        if (maze[newRow][newCol] != 1 && maze[newRow][newCol] != 2 &&
+            maze[newRow][newCol] != 3 && maze[newRow][newCol] != 4 ) {
+            row= newRow;
+            col = newCol;
         }
     }
 }
