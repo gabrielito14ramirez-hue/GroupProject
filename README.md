@@ -1,27 +1,30 @@
 # Four Nations
 
-A maze-chase game written in **C++11** with **SDL2**, made as a group project for our C++ programming course. It's inspired by the Google PAC-MAN Doodle and set in a maze split into four colored nations.
+A maze-chase game in **C++11** and **SDL2**, made as a group project for our C++ programming course. It's inspired by the Google PAC-MAN Doodle and set in a maze divided into four colored nations.
 
-![Four Nations title screen and gameplay](screenshot.png)
 
-## About the game
+## The game
 
-Your job is to collect every orb and all four element tokens in the maze while staying away from the fire soldiers. Clear all three floors to win. If you lose all your lives, the game is over.
+Move through the maze collecting every orb and all four element tokens, and stay away from the fire soldiers.
 
-**Features**
-- 3 levels loaded from text files, with the soldiers getting faster on each level
+- Clear all **3 levels** to win.
+- You have **3 lives**. Lose them all and the game is over.
+
+### Features
+- Three levels loaded from text files. The soldiers get faster each level.
 - Four element tokens, each with its own power-up
-- Fire soldiers with three different chase behaviors
-- Smooth movement between squares
+- Fire soldiers with three chase styles: chaser, ambusher and wanderer
+- Smooth movement that glides between squares
+- Fair catches: a soldier only gets you when the circles actually touch
 - A side tunnel that wraps to the other side of the maze
-- Lives, scoring, and a high score that is saved between games
+- Score, lives and a high score that is saved between games
 - Title, pause, game-over and victory screens
 
 ## Controls
 
 | Key | Action |
 |---|---|
-| Arrow keys / W A S D | Move |
+| Arrow keys / W A S D | Move (you keep going until you hit a wall) |
 | Space | Start / play again |
 | P | Pause / resume |
 | R | Back to the menu |
@@ -32,61 +35,99 @@ Your job is to collect every orb and all four element tokens in the maze while s
 | Item | Points | Effect |
 |---|---|---|
 | Orb | 10 | none |
-| 🔵 Water token | 50 | Soldiers are doused for 7 s and can be caught for 200, 400 and 800 points |
+| 🔵 Water token | 50 | Soldiers are doused for 7 s and can be caught for 200, 400 and 800 |
 | 🟢 Earth token | 50 | Soldiers freeze for 3 s |
 | ⚪ Air token | 50 | You move faster for 6 s |
-| 🔴 Fire token | 50 | Extra life (up to 5) |
-| Level clear | 500 | Bonus |
+| 🔴 Fire token | 50 | +1 life (up to 5) |
+| Clear a level | 500 | Bonus |
 
 ## Building and running (CLion on Windows)
 
 1. Clone the repository and open the folder in CLion.
-2. Put the SDL2 and SDL2_mixer MinGW development files (64-bit, `x86_64-w64-mingw32`) in a folder named **`SDL2.0`** inside the project. That folder should contain `bin`, `include` and `lib`.
-3. Go to **File → Reload CMake Project**.
-4. Select the **GroupProjectDueTDY** configuration and click **Run**.
+2. Put the 64-bit MinGW development files for **SDL2** and **SDL2_mixer** (from the `x86_64-w64-mingw32` folders of the downloads) in a folder called **`SDL2.0`** inside the project. It should contain `bin`, `include` and `lib`.
+3. Add the course's unchanged **`SDL_Plotter.h`** and **`SDL_Plotter.cpp`** to the project folder.
+4. Go to **File → Reload CMake Project**.
+5. Choose the **GroupProjectDueTDY** configuration and click **Run**.
 
-CMake copies the SDL DLLs and the `levels` folder next to the executable automatically.
+After each build, CMake copies the SDL DLLs and the `levels` folder next to the `.exe`.
+
+`CMakeLists.txt` builds two programs:
+
+| Program | Starts in | What it is |
+|---|---|---|
+| **GroupProjectDueTDY** | `game_main.cpp` | The full game |
+| **TeamMainTest** | `main.cpp` | Our first test program, which draws the maze and prints key codes |
+
+Both use a plain `int main()`. CMake turns on `SDL_MAIN_HANDLED`, so SDL doesn't need its own `main` on Windows.
 
 ## Project structure
 
 | File | Purpose |
 |---|---|
-| `game_main.cpp` | Entry point: runs the main game loop |
-| `game.h/.cpp` | `Game` class: rules, scoring, lives, levels, screens, high score |
-| `player.h/.cpp` | Player class: position, movement and drawing |
-| `enemy.h/.cpp` | `FireSoldier` class: chase AI, doused state and drawing |
-| `maze.h/.cpp` | Draws the maze walls and paths |
-| `maze_tools.h/.cpp` | Wall checks, tunnel wraparound, level loading, orb and token drawing |
-| `graphics.h/.cpp` | Circles, triangles, rectangles and a 3x5 pixel font |
-| `game_constants.h`, `game_settings.h` | Sizes, colors, speeds and points |
-| `levels/level1-3.txt` | Level layouts |
-| `main.cpp` | Early test program (draws the maze, prints key codes) |
-| `SDL_Plotter.h/.cpp` | Provided by the course, unchanged |
+| `game_main.cpp` | Starts the game and runs the main loop (about 60 frames per second) |
+| `game.h` / `game.cpp` | `Game` class: input, rules, scoring, lives, levels, token effects, screens, high score |
+| `player.h` / `player.cpp` | Player class: position, movement and drawing |
+| `enemy.h` / `enemy.cpp` | `FireSoldier` class: chase AI, doused state, drawing |
+| `maze.h` / `maze.cpp` | Draws the maze walls and paths |
+| `maze_tools.h` / `maze_tools.cpp` | Wall checks, tunnel wraparound, level loading, drawing orbs and tokens, gliding positions |
+| `graphics.h` / `graphics.cpp` | Rectangles, circles, triangles and a 3x5 pixel font |
+| `game_constants.h` | Maze size, the starting maze, nation colors, token values |
+| `game_settings.h` | Speeds, timers, points, screen numbers, file names |
+| `levels/level1.txt` - `level3.txt` | Level layouts |
+| `main.cpp` | Early test program |
+| `SDL_Plotter.h` / `SDL_Plotter.cpp` | Provided by the course and used **unchanged** |
 
 ## Level file format
 
-Each level file starts with 12 lines of 12 numbers, using these codes:
+Each level file has three parts.
+
+**1. The grid:** 12 lines of 12 numbers, using these codes:
 
 | Code | Meaning |
 |---|---|
 | 0 | Path with an orb |
-| 1-4 | Walls (one color per nation) |
+| 1-4 | Walls (green, blue, gray, red) |
 | 5-8 | Water, earth, fire and air tokens |
 | 9 | Empty path |
 
-After the grid comes the player's start (`row col`), then the number of soldiers, then one `row col` line for each soldier.
+**2. The player's start:** one line with `row col`.
+
+**3. The soldiers:** one line with the number of soldiers, then one `row col` line for each soldier.
+
+If a level file can't be opened, the game falls back to the starting maze in `game_constants.h`.
+
+## Adjusting the difficulty
+
+These values are in `game_settings.h`:
+
+| Setting | Default | Effect |
+|---|---|---|
+| `CATCH_DISTANCE` | 28 | How close the circles must get to count as a catch. Smaller is easier. |
+| `ENEMY_MOVE_DELAY` | 19 | Frames between soldier steps on level 1. Bigger means slower soldiers. |
+| `PLAYER_MOVE_DELAY` | 11 | Frames between player steps. Smaller means a faster player. |
+| `START_LIVES` | 3 | Lives at the start of a game. |
+
+## How it works
+
+- **Game loop:** each frame, the game reads keys, updates the rules, draws, then waits out the rest of the frame.
+- **Screens:** the current screen is stored as a number (`TITLE`, `READY`, `PLAYING`, `PAUSED`, `CAUGHT`, `LEVEL_CLEAR`, `GAME_OVER`, `VICTORY`), and branches decide what each screen does.
+- **Movement:** the rules work one square at a time. The drawing glides each character from its previous square to its current one, based on how far it is through its step.
+- **Soldier AI:** at each square, a soldier picks the open direction closest to its target. It never turns straight back unless it's stuck.
+- **Catching:** the game measures the distance between where the player and each soldier are drawn, so a catch only happens when the circles touch.
 
 ## C++ concepts used
 
-- **Classes and objects:** player, soldiers, game
-- **2D arrays:** the maze
-- **Vectors:** the soldiers
-- **File streams:** levels and the high score
-- **Enums:** game states
-- **Functions, loops and branching:** throughout
+- Variables and expressions
+- Branches
+- Loops
+- Arrays (the maze grid and the font)
+- Vectors (the soldiers and the level starts)
+- Functions
+- Classes and objects
+- File streams (the levels and the high score)
 
 ## Credits
 
 - **Team:** Eric Lopez, Gabriel Ramirez, Katerina Stathatos, Laura Stathatos, Caitlin Valencia
-- **SDL_Plotter:** provided by Professor John
+- **SDL_Plotter:** provided by Professor John.
 - Built with [SDL2](https://www.libsdl.org/) and SDL2_mixer
