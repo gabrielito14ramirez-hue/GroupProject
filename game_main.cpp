@@ -13,13 +13,9 @@
 #include "game.h"
 
 using namespace std;
-
-//A plain int main() works because CMakeLists.txt turns on
-//SDL_MAIN_HANDLED (we start the program ourselves instead of SDL)
 int main() {
     //Data Abstraction
-    SDL_SetMainReady();     //tells SDL that main() has started (must come
-                            //before the SDL_Plotter is created)
+    SDL_SetMainReady();     
     SDL_Plotter g(SCREEN_HEIGHT, WINDOW_WIDTH, false);
     Game game;
     char key;
@@ -35,7 +31,7 @@ int main() {
     while (!g.getQuit()) {
         frameStart = SDL_GetTicks();
 
-        //Handle every key pressed since the last frame
+       
         while (g.kbhit()) {
             key = g.getKey();
             game.handleKey(key);
@@ -47,8 +43,6 @@ int main() {
         game.draw(g);
         g.update();
 
-        //Wait for the rest of the frame so the game runs at the same
-        //speed on every computer
         frameTime = SDL_GetTicks() - frameStart;
         if (frameTime < static_cast<Uint32>(FRAME_DELAY)) {
             g.Sleep(FRAME_DELAY - frameTime);
