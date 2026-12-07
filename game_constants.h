@@ -3,13 +3,13 @@
 #define SDL_PROJECT_GAME_CONSTANTS_H
 #include "SDL_Plotter.h"
 
-//Maze Dimensions
+
 const int ROWS=12;
 const int COLS=12;
 const int CELL_SIZE=50;
 const int WINDOW_HEIGHT = ROWS * CELL_SIZE;
 const int WINDOW_WIDTH = COLS * CELL_SIZE;
-//Maze Array
+
  const int INITIAL_MAZE[ROWS][COLS]= {
     {1,1,1,1,1,1,4,4,4,4,4,4},
     {1,0,0,0,0,0,0,0,0,0,0,4},
@@ -24,13 +24,13 @@ const int WINDOW_WIDTH = COLS * CELL_SIZE;
     {2,0,0,0,0,0,0,0,0,0,0,3},
     {2,2,2,2,2,2,3,3,3,3,3,3}
 };
-//Game Colors:
+
 const color fireNationRed(175,0,0);
 const color waterTribeBlue(0,0,175);
 const color earthKingdomGreen(0,75,0);
 const color airGray(50,75,80);
 const color path(0,0,0);
-//Maze values
+
 const int PATH = 0;
 const int G_WALL = 1;
 const int B_WALL = 2;
