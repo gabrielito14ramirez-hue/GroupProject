@@ -17,16 +17,16 @@ class FireSoldier {
 private:
     int row;
     int col;
-    int prevRow;        //square before the last move (for crossing checks)
+    int prevRow;       
     int prevCol;
-    int startRow;       //where the soldier starts and goes back to
+    int startRow;      
     int startCol;
-    char direction;     //uses the arrow key values
-    int personality;    //CHASER, AMBUSHER or WANDERER
+    char direction;    
+    int personality;   
     color bodyColor;
-    bool doused;        //true while the water token's effect is on
-    int waitTimer;      //frames left before leaving the start square
-    int stepTimer;      //frames since the last step (for timing and gliding)
+    bool doused;       
+    int waitTimer;     
+    int stepTimer;      
 
 
 public:
