@@ -40,7 +40,7 @@ bool FireSoldier::isDoused() const {
 
 void FireSoldier::setDoused(bool value) {
     if (value && !doused) {
-        direction = oppositeDirection(direction);   //surprised, turns around
+        direction = oppositeDirection(direction);   
     }
     doused = value;
 }
@@ -96,7 +96,7 @@ void FireSoldier::moveSoldier(const int maze[ROWS][COLS], int playerRow,
     int bestDistance = -1;
     int distance, newRow, newCol, rowDiff, colDiff;
 
-    //Every open direction except turning straight back
+   
     for (int i = 0; i < 4; ++i) {
         if (ALL_DIRECTIONS[i] != oppositeDirection(direction) &&
             !isWall(maze, nextRow(row, ALL_DIRECTIONS[i]),
@@ -106,14 +106,14 @@ void FireSoldier::moveSoldier(const int maze[ROWS][COLS], int playerRow,
     }
 
     if (choices.empty()) {
-        //Dead end: the only way out is back
+       
         chosen = oppositeDirection(direction);
     }
     else if (doused || (personality == WANDERER && rand() % 2 == 0)) {
         chosen = choices[rand() % choices.size()];
     }
     else {
-        //The ambusher aims 3 squares in front of the player
+     
         if (personality == AMBUSHER) {
             for (int i = 0; i < 3; ++i) {
                 targetRow = nextRow(targetRow, playerDirection);
@@ -121,7 +121,7 @@ void FireSoldier::moveSoldier(const int maze[ROWS][COLS], int playerRow,
             }
         }
 
-        //Pick the choice whose next square is closest to the target
+        
         for (size_t i = 0; i < choices.size(); ++i) {
             newRow = nextRow(row, choices[i]);
             newCol = nextCol(col, choices[i]);
@@ -163,7 +163,7 @@ void drawSoldierLook(int centerX, int centerY, color body,
     int lookX = 0;
     int lookY = 0;
 
-    //Doused soldiers turn water blue (white when about to recover)
+    
     if (isDoused) {
         if (isBlinking) {
             bodyNow = EYE_WHITE;
@@ -172,12 +172,12 @@ void drawSoldierLook(int centerX, int centerY, color body,
             bodyNow = waterTribeBlue;
         }
     }
-    //Soldiers still waiting at their start are drawn darker
+    
     if (isWaiting) {
         bodyNow = color(bodyNow.R / 2, bodyNow.G / 2, bodyNow.B / 2);
     }
 
-    //Body: a filled circle, the same way the player is drawn
+   
     for (y = -ENEMY_RADIUS; y <= ENEMY_RADIUS; ++y) {
         for (x = -ENEMY_RADIUS; x <= ENEMY_RADIUS; ++x) {
             if (x*x + y*y <= ENEMY_RADIUS*ENEMY_RADIUS) {
@@ -186,7 +186,7 @@ void drawSoldierLook(int centerX, int centerY, color body,
         }
     }
 
-    //Eyes look the way the soldier is moving
+   
     if (lookDirection == LEFT_ARROW)  lookX = -2;
     if (lookDirection == RIGHT_ARROW) lookX = 2;
     if (lookDirection == UP_ARROW)    lookY = -2;
@@ -197,7 +197,7 @@ void drawSoldierLook(int centerX, int centerY, color body,
     drawCircle(centerX - 6 + lookX, centerY - 2 + lookY, 2, EYE_BLACK, g);
     drawCircle(centerX + 6 + lookX, centerY - 2 + lookY, 2, EYE_BLACK, g);
 
-    //Angry eyebrows while chasing
+   
     if (!isDoused) {
         drawTriangle(centerX - 11, centerY - 9, centerX - 2, centerY - 6,
                      centerX - 11, centerY - 6, EYE_BLACK, g);
